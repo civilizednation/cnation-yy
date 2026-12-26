@@ -25,10 +25,10 @@ let cur = store.get('track', 0);
 if (!TRACKS[cur]) cur = 0;
 let likes = store.get('likes', []);
 let mode = Math.max(0, MODES.findIndex(m => m.id === store.get('mode', 'all')));
-let started = false, dragging = false;
+let started = false, dragging = false, reading = false;
 
 /* ---------- build ---------- */
-$('stage').innerHTML = [0, 1, 2, 3, 4].map(n => `<img src="assets/img/${n}.webp" alt="" draggable="false">`).join('');
+$('stage').insertAdjacentHTML('afterbegin', [0, 1, 2, 3, 4].map(n => `<img src="assets/img/${n}.webp" alt="" draggable="false">`).join(''));
 $('tracks').innerHTML = TRACKS.map((t, i) => `<li><button data-i="${i}"><img src="assets/img/${i + 1}-512.jpg" alt=""><div><b>${t.zh}</b><span lang="en">${t.en}</span></div><time>${fmt(t.dur)}</time></button></li>`).join('');
 $('strip').innerHTML = TRACKS.map((t, i) => `<button data-i="${i}" aria-label="${t.zh} ${t.en}"><img src="assets/img/${i + 1}-512.jpg" alt=""></button>`).join('');
 
@@ -52,7 +52,7 @@ function render() {
   body.dataset.scene = scene;
   $('album').hidden = view !== 'album';
   $('player').hidden = view !== 'player';
-  [...$('stage').children].forEach((im, n) => im.classList.toggle('on', n === scene));
+  document.querySelectorAll('.stage > img').forEach((im, n) => im.classList.toggle('on', n === scene));
   $('backdrop').style.backgroundImage = `url(assets/img/${scene}-512.jpg)`;
   document.querySelector('meta[name=theme-color]').content = getComputedStyle(body).getPropertyValue('--bg');
   $('title').textContent = t.zh;
@@ -70,10 +70,46 @@ function render() {
   $('mode').setAttribute('aria-label', `${MODES[mode].zh} ${MODES[mode].en}`);
   $('modeIcon').setAttribute('href', '#i-' + MODES[mode].id);
   setKind(scene ? t.fx : 'petal');
+  $('back').hidden = view !== 'player';
+  buildLyrics();
   progress();
 }
 const show = v => { if (v === 'player') { if (!inPlayer()) location.hash = 'player'; } else location.hash = ''; };
 addEventListener('hashchange', render);
+
+/* ---------- lyrics ---------- */
+let shown = -1, line = -2, touched = 0;
+function buildLyrics() {
+  $('lyrics').hidden = !(reading && inPlayer());
+  $('stage').classList.toggle('reading', reading && inPlayer());
+  $('live').classList.toggle('off', reading);
+  $('words').setAttribute('aria-pressed', reading);
+  if (shown !== cur) {
+    shown = cur;
+    $('lyrics').innerHTML = LYRICS[cur].map((l, i) => l ? `<button data-l="${i}">${l[2]}</button>` : '<i></i>').join('');
+    $('lyrics').scrollTop = 0;
+  }
+  line = -2; touched = 0;
+  syncLyrics();
+}
+function syncLyrics() {
+  const t = audio.currentTime, ls = LYRICS[cur];
+  let n = -1;
+  for (let i = 0; i < ls.length; i++) if (ls[i] && ls[i][0] - .25 <= t) n = i;
+  // Between verses the single line under the cover rests; the full sheet keeps its place.
+  const live = n >= 0 && t < ls[n][1] + 2.5 ? ls[n][2] : '♪';
+  if ($('live').textContent !== live) $('live').textContent = live;
+  if (n === line) return;
+  const first = line === -2;
+  line = n;
+  const box = $('lyrics');
+  box.querySelector('[aria-current]')?.removeAttribute('aria-current');
+  const el = box.querySelector(`[data-l="${n}"]`);
+  el?.setAttribute('aria-current', 'true');
+  if (!box.hidden && Date.now() - touched > 3000)
+    box.scrollTo({ top: el ? el.offsetTop - box.clientHeight * .42 + el.offsetHeight / 2 : 0, behavior: first || calm.matches ? 'auto' : 'smooth' });
+}
+const read = on => { reading = on; buildLyrics(); };
 
 /* ---------- playback ---------- */
 const src = i => `assets/audio/0${i + 1}.mp3`;
@@ -123,6 +159,7 @@ function progress() {
   const p = Math.min(1, audio.currentTime / length());
   $('seek').value = p * 1000;
   paint(p);
+  syncLyrics();
 }
 $('seek').addEventListener('input', e => { dragging = true; paint(e.target.value / 1000); });
 $('seek').addEventListener('change', e => { audio.currentTime = e.target.value / 1000 * length(); dragging = false; progress(); });
@@ -157,6 +194,16 @@ $('tracks').onclick = e => {
   show('player');
 };
 $('strip').onclick = e => { const b = e.target.closest('[data-i]'); if (b && +b.dataset.i !== cur) go(+b.dataset.i); };
+$('words').onclick = () => read(!reading);
+$('live').onclick = () => read(true);
+$('lyrics').onclick = e => {
+  const b = e.target.closest('[data-l]');
+  if (!b) return;
+  touched = 0;
+  audio.currentTime = Math.max(0, LYRICS[cur][b.dataset.l][0] - .2);
+  play();
+};
+for (const ev of ['wheel', 'touchmove']) $('lyrics').addEventListener(ev, () => touched = Date.now(), { passive: true });
 $('mode').onclick = () => { mode = (mode + 1) % MODES.length; store.set('mode', MODES[mode].id); render(); };
 $('like').onclick = e => {
   const on = !likes.includes(cur);
@@ -169,11 +216,13 @@ $('like').onclick = e => {
 $('like').addEventListener('animationend', () => $('like').classList.remove('pop'));
 
 let sx = null;
-$('stage').addEventListener('pointerdown', e => { sx = e.clientX; $('stage').setPointerCapture(e.pointerId); });
+$('stage').addEventListener('pointerdown', e => { if (reading || !inPlayer() || e.target.closest('button')) return; sx = e.clientX; $('stage').setPointerCapture(e.pointerId); });
 $('stage').addEventListener('pointerup', e => {
-  const dx = sx === null ? 0 : e.clientX - sx;
+  if (sx === null) return;
+  const dx = e.clientX - sx;
   sx = null;
-  if (inPlayer() && Math.abs(dx) > 45) step(dx < 0 ? 1 : -1);
+  if (Math.abs(dx) > 45) step(dx < 0 ? 1 : -1);
+  else if (Math.abs(dx) < 8) read(true);
 });
 $('stage').addEventListener('pointercancel', () => sx = null);
 
@@ -228,6 +277,7 @@ let glow = 0;
 function frame(now) {
   raf = requestAnimationFrame(frame);
   const dt = Math.min(.05, (now - last) / 1000); last = now;
+  if (inPlayer() && !audio.paused) syncLyrics();
   const e = energy(), sp = .5 + e * 1.3;
   glow += (e - glow) * .05;
   if (inPlayer()) $('sun').style.setProperty('--glow', (.7 + glow * .5 + (audio.paused ? 0 : Math.sin(now / 420) * .07)).toFixed(3));

@@ -146,7 +146,8 @@ function syncPlay() {
 }
 function paint(p) {
   const x = 6 + 88 * p;
-  $('doneRect').setAttribute('width', x);
+  // Clip each layer's own box: iOS does not repaint when a clipPath shared between two SVGs changes.
+  document.querySelectorAll('.done').forEach(s => { s.style.webkitClipPath = s.style.clipPath = `inset(0 ${(100 - x).toFixed(2)}% 0 0)`; });
   const h = $('seek').parentElement.clientHeight / 120;
   $('sun').style.left = x + '%';
   $('sun').style.top = (84 - 66 * (1 - (2 * p - 1) ** 2)) * h + 'px';

@@ -1,6 +1,8 @@
 # cnation-yy
 余茵 Vol.1 앨범 플레이어 (yu yin page)
 
+배포: `main` 브랜치 → GitHub Pages → https://yy.cnation.kr (`CNAME` 파일이 도메인을 지정)
+
 빌드 과정이 없는 정적 사이트입니다. 로컬 실행: `npx serve .`
 
 - `app.js` 맨 위 `TRACKS`: 곡 제목, 길이, 효과, 음량 곡선(`wave`)

@@ -28,9 +28,9 @@ let mode = Math.max(0, MODES.findIndex(m => m.id === store.get('mode', 'all')));
 let started = false, dragging = false;
 
 /* ---------- build ---------- */
-$('stage').innerHTML = [0, 1, 2, 3, 4].map(n => `<img src="/assets/img/${n}.webp" alt="" draggable="false">`).join('');
-$('tracks').innerHTML = TRACKS.map((t, i) => `<li><button data-i="${i}"><img src="/assets/img/${i + 1}-512.jpg" alt=""><div><b>${t.zh}</b><span lang="en">${t.en}</span></div><time>${fmt(t.dur)}</time></button></li>`).join('');
-$('strip').innerHTML = TRACKS.map((t, i) => `<button data-i="${i}" aria-label="${t.zh} ${t.en}"><img src="/assets/img/${i + 1}-512.jpg" alt=""></button>`).join('');
+$('stage').innerHTML = [0, 1, 2, 3, 4].map(n => `<img src="assets/img/${n}.webp" alt="" draggable="false">`).join('');
+$('tracks').innerHTML = TRACKS.map((t, i) => `<li><button data-i="${i}"><img src="assets/img/${i + 1}-512.jpg" alt=""><div><b>${t.zh}</b><span lang="en">${t.en}</span></div><time>${fmt(t.dur)}</time></button></li>`).join('');
+$('strip').innerHTML = TRACKS.map((t, i) => `<button data-i="${i}" aria-label="${t.zh} ${t.en}"><img src="assets/img/${i + 1}-512.jpg" alt=""></button>`).join('');
 
 function seaPath(wave) {
   const pts = wave.map((v, i) => [6 + 88 * i / (wave.length - 1), 113 - v * .25]);
@@ -53,7 +53,7 @@ function render() {
   $('album').hidden = view !== 'album';
   $('player').hidden = view !== 'player';
   [...$('stage').children].forEach((im, n) => im.classList.toggle('on', n === scene));
-  $('backdrop').style.backgroundImage = `url(/assets/img/${scene}-512.jpg)`;
+  $('backdrop').style.backgroundImage = `url(assets/img/${scene}-512.jpg)`;
   document.querySelector('meta[name=theme-color]').content = getComputedStyle(body).getPropertyValue('--bg');
   $('title').textContent = t.zh;
   $('sub').textContent = t.en;
@@ -76,14 +76,14 @@ const show = v => { if (v === 'player') { if (!inPlayer()) location.hash = 'play
 addEventListener('hashchange', render);
 
 /* ---------- playback ---------- */
-const src = i => `/assets/audio/0${i + 1}.mp3`;
+const src = i => `assets/audio/0${i + 1}.mp3`;
 function load(i) {
   cur = i;
   audio.src = src(i);
   store.set('track', i);
   if ('mediaSession' in navigator) navigator.mediaSession.metadata = new MediaMetadata({
     title: TRACKS[i].zh, artist: '余茵 Yu Yin', album: '余茵 Vol.1',
-    artwork: [{ src: new URL(`/assets/img/${i + 1}-512.jpg`, location).href, sizes: '512x512', type: 'image/jpeg' }],
+    artwork: [{ src: new URL(`assets/img/${i + 1}-512.jpg`, document.baseURI).href, sizes: '512x512', type: 'image/jpeg' }],
   });
   render();
 }

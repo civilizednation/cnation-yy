@@ -2,18 +2,18 @@
   "name": "余茵 Vol.1",
   "short_name": "余茵 Vol.1",
   "lang": "zh-CN",
-  "start_url": "/",
+  "start_url": "./",
   "display": "standalone",
   "background_color": "#f8e3ea",
   "theme_color": "#f8e3ea",
   "icons": [
     {
-      "src": "/assets/img/icon-180.png",
+      "src": "assets/img/icon-180.png",
       "sizes": "180x180",
       "type": "image/png"
     },
     {
-      "src": "/assets/img/icon-512.png",
+      "src": "assets/img/icon-512.png",
       "sizes": "512x512",
       "type": "image/png"
     }

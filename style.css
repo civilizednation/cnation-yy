@@ -1,4 +1,4 @@
-@font-face{font-family:Marker;src:url(/assets/font/marker.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Marker;src:url(assets/font/marker.woff2) format("woff2");font-display:swap}
 @property --bg{syntax:"<color>";inherits:true;initial-value:#f8e3ea}
 @property --ink{syntax:"<color>";inherits:true;initial-value:#4d3268}
 @property --hot{syntax:"<color>";inherits:true;initial-value:#e0527f}

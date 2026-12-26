@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>余茵 Vol.1</title>
+<meta name="description" content="余茵 Vol.1 · Yu Yin 1st Album">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f8e3ea">
+<meta property="og:title" content="余茵 Vol.1">
+<meta property="og:description" content="Yu Yin 1st Album">
+<meta property="og:image" content="/assets/img/0-512.jpg">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="余茵 Vol.1">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/assets/img/icon-180.png">
+<link rel="apple-touch-icon" href="/assets/img/icon-180.png">
+<link rel="preload" href="/assets/font/marker.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body data-view="album" data-scene="0">
+<div class="backdrop" id="backdrop" aria-hidden="true"></div>
+<main class="shell">
+  <div class="stage" id="stage"></div>
+  <canvas id="fx" aria-hidden="true"></canvas>
+
+  <section class="panel album" id="album" aria-label="专辑 Album">
+    <h1 class="sr">余茵 Vol.1</h1>
+    <p class="note">四首歌，都是为你写的。<span lang="en">Four songs, made for you.</span></p>
+    <ol class="tracks" id="tracks"></ol>
+    <button class="open" id="open"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-play"/></svg><b id="openZh">播放全部</b><span lang="en" id="openEn">Play all</span></button>
+  </section>
+
+  <section class="panel player" id="player" aria-label="播放器 Player" hidden>
+    <div class="now">
+      <div><h2 id="title"></h2><p id="sub" lang="en"></p></div>
+      <button class="ic like" id="like" aria-pressed="false" aria-label="喜欢 Like"><svg viewBox="0 0 24 24"><use href="#i-heart"/></svg></button>
+    </div>
+    <div class="sky">
+      <svg viewBox="0 0 100 120" preserveAspectRatio="none" aria-hidden="true">
+        <defs><clipPath id="done"><rect id="doneRect" x="0" y="0" width="6" height="120"/></clipPath></defs>
+        <path class="arc" d="M6 84Q50 -48 94 84"/>
+        <path class="arc on" d="M6 84Q50 -48 94 84" clip-path="url(#done)"/>
+      </svg>
+      <div class="sun" id="sun"></div>
+      <svg viewBox="0 0 100 120" preserveAspectRatio="none" aria-hidden="true">
+        <path class="sea" id="sea"/><path class="sea on" id="seaOn" clip-path="url(#done)"/>
+      </svg>
+      <input type="range" id="seek" min="0" max="1000" value="0" step="1" aria-label="播放进度 Seek">
+    </div>
+    <div class="time"><span id="cur">0:00</span><span id="dur">0:00</span></div>
+    <div class="ctl">
+      <button class="ic" id="mode"><svg viewBox="0 0 24 24"><use id="modeIcon" href="#i-all"/></svg></button>
+      <button class="ic" id="prev" aria-label="上一首 Previous"><svg viewBox="0 0 24 24"><use href="#i-prev"/></svg></button>
+      <button class="play" id="play" aria-label="播放 Play"><svg viewBox="0 0 24 24"><use id="playIcon" href="#i-play"/></svg></button>
+      <button class="ic" id="next" aria-label="下一首 Next"><svg viewBox="0 0 24 24"><use href="#i-next"/></svg></button>
+      <button class="ic" id="back" aria-label="专辑 Album"><svg viewBox="0 0 24 24"><use href="#i-list"/></svg></button>
+    </div>
+    <div class="labels" aria-hidden="true"><span id="modeLabel"></span><span>专辑 Album</span></div>
+    <nav class="strip" id="strip" aria-label="歌曲 Songs"></nav>
+  </section>
+  <p class="toast" id="toast" role="status"></p>
+</main>
+<audio id="audio" preload="metadata"></audio>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.2v13.6L19 12z" fill="currentColor" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8.2 6v12M15.8 6v12" stroke="currentColor" stroke-width="4.4" stroke-linecap="round"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="M6 6.5v11l8.5-5.5z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M18.5 6v12" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></symbol>
+  <symbol id="i-prev" viewBox="0 0 24 24"><path d="M18 6.5v11L9.500 12z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M5.500 6v12" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path class="h" d="M12 20C5 15.500 3 12 3 8.800A4.600 4.600 0 0 1 12 7.500a4.600 4.600 0 0 1 9 1.300C21 12 19 15.500 12 20z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+  <symbol id="i-all" viewBox="0 0 24 24"><path d="M4 11V9.500A3 3 0 0 1 7 6.500h12M16 3.500l3 3-3 3M20 13v1.500a3 3 0 0 1-3 3H5M8 14.500l-3 3 3 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-one" viewBox="0 0 24 24"><path d="M4 11V9.500A3 3 0 0 1 7 6.500h12M16 3.500l3 3-3 3M20 13v1.500a3 3 0 0 1-3 3H5M8 14.500l-3 3 3 3M11 10.800l1.400-.8v4.500" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-mix" viewBox="0 0 24 24"><path d="M3 7h3.500c4.500 0 5.500 10 10 10H20M3 17h3.500c1.500 0 2.600-1.100 3.500-2.600M13.500 9.400C14.300 8 15.300 7 16.500 7H20M17.500 4.500 20 7l-2.500 2.500M17.500 14.500 20 17l-2.500 2.500" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+</svg>
+<script src="/app.js"></script>
+</body>
+</html>
